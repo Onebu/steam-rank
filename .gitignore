@@ -1,0 +1,6 @@
+# Daily snapshot and outputs are rebuilt by the workflow, not committed
+steam_games.jsonl
+steam_fetch_meta.json
+steam_rating_rank.csv
+_site/
+__pycache__/
