@@ -121,7 +121,7 @@ const nf = n => n.toLocaleString('de-DE');
 const df = x => x.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const $ = id => document.getElementById(id);
-const st = { min: 0, q: '', limit: 100 };
+const st = { min: 1, q: '', limit: 100 };
 let DATA, rows;
 
 function repoLink() {
@@ -134,15 +134,15 @@ function setup() {
   const upd = new Date(DATA.updated);
   const local = upd.toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
   $('sub').textContent = `每天自动更新 · 数据抓取于 ${local}（${DATA.updated.slice(0, 16).replace('T', ' ')} UTC）· 共 ${nf(DATA.reviewed)} 款有评价的游戏`;
-  st.min = DATA.floor;
-  const floors = [[DATA.floor, `全部 (≥${DATA.floor})`], [100, '100'], [1000, '1.000'], [10000, '1 万']];
+  const floors = [[1, '全部'], [100, '100'], [1000, '1.000'], [10000, '1 万']];
   $('min').innerHTML = floors.map(([v, t], i) => `<button type="button" data-v="${v}" class="${i ? '' : 'on'}">${t}</button>`).join('');
   const repo = repoLink();
   $('foot').innerHTML =
-    `页面收录评价 ≥${DATA.floor} 条的 ${nf(DATA.rows.length)} 款；全部 ${nf(DATA.reviewed)} 款见 <a href="steam_rating_rank.csv" download>完整 CSV</a>（Excel 可直接打开）。<br>` +
+    `收录全部 ${nf(DATA.rows.length)} 款有评价的已发售游戏，也可以下载 <a href="steam_rating_rank.csv" download>完整 CSV</a>（Excel 可直接打开，多了好评数、发行商等列）。<br>` +
     `数据来源：Steam 官方商店接口（IStoreQueryService）。评分公式参考了 Wilson 置信区间和 SteamDB、Steam 250 的做法。` +
     (repo ? `<br><a href="${repo}">源码与更新记录</a>` : '');
-  rows = DATA.rows.map(([id, name, n, s, pct, yr, ti, rank]) => {
+  rows = DATA.rows.map(([id, name, n, s, pct, yr, ti], i) => {
+    const rank = i + 1;  // rows come in score order and include every game
     const tags = ti.map(i => DATA.tags[i]);
     return { id, name, n, s, pct, yr, tags, rank, key: (name + ' ' + tags.join(' ')).toLowerCase() };
   });
@@ -151,7 +151,7 @@ function setup() {
 }
 
 function render() {
-  const all = st.min <= DATA.floor;
+  const all = st.min <= 1;
   const ranked = (all ? rows : rows.filter(r => r.n >= st.min)).map((r, i) => ({ r, rank: all ? r.rank : i + 1 }));
   const q = st.q.trim().toLowerCase();
   const list = q ? ranked.filter(x => x.r.key.includes(q)) : ranked;
